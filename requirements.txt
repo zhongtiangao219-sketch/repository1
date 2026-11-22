@@ -1,0 +1,11 @@
+# 运行时依赖：仅 numpy 与 pandas 是硬依赖，统计与图形均自实现。
+numpy>=1.24
+pandas>=2.0
+
+# 可选（按需，仅用于读取特定格式）：
+# openpyxl>=3.1   # 读取 .xlsx
+# xlrd>=2.0       # 读取旧版 .xls
+#
+# 不依赖 scipy / scikit-learn / matplotlib：
+#   - 分布函数与检验见 scripts/caselib/dist.py
+#   - 图形在无 matplotlib 时降级为 SVG（scripts/caselib/viz.py）

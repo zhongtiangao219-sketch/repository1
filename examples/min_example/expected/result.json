@@ -1,0 +1,569 @@
+{
+  "case_id": "min-example-regression",
+  "status": "success",
+  "status_reason": [
+    "every requested contract field was matched and every figure rendered"
+  ],
+  "generated_at": "2026-11-22T12:50:23Z",
+  "contract": {
+    "r2": "拟合优度",
+    "rmse": "均方根误差",
+    "coefficients": "各输入的影响估计",
+    "cleaning_log": "缺失值/单位/重复的处理记录",
+    "figures": "支撑结论的图"
+  },
+  "outputs": {
+    "r2": {
+      "value": 0.854667,
+      "source": "model.r2"
+    },
+    "rmse": {
+      "value": 1.908791,
+      "source": "model.rmse"
+    },
+    "coefficients": {
+      "value": [
+        {
+          "term": "intercept",
+          "estimate": -2.345824,
+          "std_error": 4.487696,
+          "t": -0.522723,
+          "p_value": 0.604283
+        },
+        {
+          "term": "temperature_c",
+          "estimate": 0.893585,
+          "std_error": 0.066066,
+          "t": 13.525702,
+          "p_value": 0.0
+        },
+        {
+          "term": "pressure_bar",
+          "estimate": -1.436795,
+          "std_error": 0.182648,
+          "t": -7.866477,
+          "p_value": 0.0
+        }
+      ],
+      "source": "model.coefficients"
+    },
+    "cleaning_log": {
+      "value": 40,
+      "source": "model.n"
+    },
+    "figures": {
+      "value": [
+        {
+          "id": "fig1_predicted_vs_observed",
+          "kind": "scatter",
+          "title": "Predicted vs observed",
+          "path": "figures/fig1_predicted_vs_observed.svg",
+          "format": "svg",
+          "caption": "observed yield_pct 对 predicted yield_pct 的散点图（n=40），并叠加最小二乘拟合直线（R²=0.8547）。",
+          "preview": null,
+          "plotted": {
+            "n": 40,
+            "slope": 0.9999999999999778,
+            "r_squared": 0.854667
+          }
+        },
+        {
+          "id": "fig3_target_distribution",
+          "kind": "histogram",
+          "title": "Distribution of yield_pct",
+          "path": "figures/fig3_target_distribution.svg",
+          "format": "svg",
+          "caption": "yield_pct 的分布（n=40，6 个分箱）；中位数 28.5，均值 29.3。",
+          "preview": null,
+          "plotted": {
+            "n": 40,
+            "bins": 6,
+            "median": 28.54
+          }
+        },
+        {
+          "id": "fig4_top_correlation",
+          "kind": "scatter",
+          "title": "yield_pct vs temperature_c",
+          "path": "figures/fig4_top_correlation.svg",
+          "format": "svg",
+          "caption": "yield_pct 对 temperature_c 的散点图（n=40）；该变量对未要求模型拟合。",
+          "preview": null,
+          "plotted": {
+            "n": 40,
+            "slope": null,
+            "r_squared": 0.611601
+          }
+        },
+        {
+          "id": "fig6_first_numeric",
+          "kind": "histogram",
+          "title": "Distribution of temperature_c",
+          "path": "figures/fig6_first_numeric.svg",
+          "format": "svg",
+          "caption": "temperature_c 的分布（n=40，6 个分箱）；中位数 59.3，均值 59.8。",
+          "preview": null,
+          "plotted": {
+            "n": 40,
+            "bins": 6,
+            "median": 59.3
+          }
+        }
+      ],
+      "source": "figures"
+    }
+  },
+  "headline_numbers": {
+    "r2": 0.854667,
+    "adj_r2": 0.846811,
+    "rmse": 1.908791,
+    "mae": 1.030458
+  },
+  "method": {
+    "task": "regression",
+    "target": "yield_pct",
+    "group": null,
+    "rationale": [
+      "output_contract 声明了 task_type='regression'",
+      "output_contract 指定目标列为 'yield_pct'",
+      "task.md 的措辞指向 regression 任务"
+    ],
+    "confidence": "high"
+  },
+  "data": {
+    "tables": [
+      {
+        "name": "measurements",
+        "rows": 40,
+        "cols": 3,
+        "kind": "file",
+        "origin": "measurements.csv"
+      }
+    ],
+    "quality": {
+      "table": "measurements",
+      "steps": [],
+      "outliers": {},
+      "rows_in": 40,
+      "rows_out": 40,
+      "columns_out": 3
+    },
+    "cleaning": {
+      "rules_applied": 2,
+      "entries": [
+        {
+          "rule": "coerce_numeric",
+          "column": "temperature_c",
+          "before": 40,
+          "after": 40,
+          "affected": 0,
+          "detail": "numeric strings, unit suffixes and sentinels normalised"
+        },
+        {
+          "rule": "impute_numeric",
+          "column": "yield_pct",
+          "before": 1,
+          "after": 0,
+          "affected": 1,
+          "detail": "filled with median = 28.54; missing flag kept in quality report"
+        }
+      ],
+      "policy": "record every change; never drop silently; keep an untouched raw snapshot"
+    },
+    "problems": []
+  },
+  "analysis": {
+    "task": "regression",
+    "target": "yield_pct",
+    "group": null,
+    "rationale": [
+      "output_contract 声明了 task_type='regression'",
+      "output_contract 指定目标列为 'yield_pct'",
+      "task.md 的措辞指向 regression 任务"
+    ],
+    "confidence": "high",
+    "descriptive": {
+      "n_rows": 40,
+      "n_cols": 3,
+      "columns": [
+        {
+          "column": "temperature_c",
+          "dtype": "Float64",
+          "missing": 0,
+          "unique": 39,
+          "n": 40,
+          "mean": 59.849,
+          "sd": 4.86652,
+          "median": 59.3,
+          "min": 48.48,
+          "max": 69.4,
+          "iqr": 6.67,
+          "skewness": -0.198956,
+          "normality": {
+            "test": "jarque-bera",
+            "n": 40,
+            "statistic": 0.398344,
+            "p_value": 0.819409,
+            "skewness": -0.198956,
+            "excess_kurtosis": -0.28403,
+            "interpretation": "p < 0.05 rejects normality; prefer a non-parametric test"
+          }
+        },
+        {
+          "column": "pressure_bar",
+          "dtype": "float64",
+          "missing": 0,
+          "unique": 38,
+          "n": 40,
+          "mean": 15.231,
+          "sd": 1.760272,
+          "median": 15.695,
+          "min": 11.46,
+          "max": 18.58,
+          "iqr": 2.1725,
+          "skewness": -0.567438,
+          "normality": {
+            "test": "jarque-bera",
+            "n": 40,
+            "statistic": 2.278771,
+            "p_value": 0.320016,
+            "skewness": -0.567438,
+            "excess_kurtosis": -0.281639,
+            "interpretation": "p < 0.05 rejects normality; prefer a non-parametric test"
+          }
+        },
+        {
+          "column": "yield_pct",
+          "dtype": "float64",
+          "missing": 0,
+          "unique": 39,
+          "n": 40,
+          "mean": 29.2505,
+          "sd": 5.070768,
+          "median": 28.54,
+          "min": 18.36,
+          "max": 39.04,
+          "iqr": 6.435,
+          "skewness": -0.070799,
+          "normality": {
+            "test": "jarque-bera",
+            "n": 40,
+            "statistic": 0.200039,
+            "p_value": 0.90482,
+            "skewness": -0.070799,
+            "excess_kurtosis": -0.316185,
+            "interpretation": "p < 0.05 rejects normality; prefer a non-parametric test"
+          }
+        }
+      ]
+    },
+    "model": {
+      "design": {
+        "numeric": [
+          "temperature_c",
+          "pressure_bar"
+        ],
+        "categorical": {},
+        "dropped": []
+      },
+      "terms": [
+        "intercept",
+        "temperature_c",
+        "pressure_bar"
+      ],
+      "n": 40,
+      "df_residual": 37,
+      "r2": 0.854667,
+      "adj_r2": 0.846811,
+      "rmse": 1.908791,
+      "mae": 1.030458,
+      "cv_r2": 0.837126,
+      "cv_rmse": 2.020698,
+      "cv_folds": 5,
+      "transformations": {
+        "applied": [],
+        "candidates": [],
+        "decision": "无需变换：没有严重的右偏正值预测变量"
+      },
+      "coefficients": [
+        {
+          "term": "intercept",
+          "estimate": -2.345824,
+          "std_error": 4.487696,
+          "t": -0.522723,
+          "p_value": 0.604283
+        },
+        {
+          "term": "temperature_c",
+          "estimate": 0.893585,
+          "std_error": 0.066066,
+          "t": 13.525702,
+          "p_value": 0.0
+        },
+        {
+          "term": "pressure_bar",
+          "estimate": -1.436795,
+          "std_error": 0.182648,
+          "t": -7.866477,
+          "p_value": 0.0
+        }
+      ],
+      "standardized_coefficients": [
+        {
+          "term": "temperature_c",
+          "standardized_estimate": 0.857591
+        },
+        {
+          "term": "pressure_bar",
+          "standardized_estimate": -0.498771
+        }
+      ],
+      "baseline": {
+        "baseline_predictor": "mean of the target",
+        "baseline_rmse": 5.006983,
+        "rmse_reduction_vs_baseline": 0.618774,
+        "note": "无法超过均值预测器的模型不值得其复杂度。"
+      },
+      "vif": [
+        {
+          "term": "temperature_c",
+          "vif": 1.0235
+        },
+        {
+          "term": "pressure_bar",
+          "vif": 1.0235
+        }
+      ],
+      "diagnostics": {
+        "residual_normality": {
+          "test": "jarque-bera",
+          "n": 40,
+          "statistic": 978.296505,
+          "p_value": 0.0,
+          "skewness": -4.175814,
+          "excess_kurtosis": 22.742652,
+          "interpretation": "p < 0.05 rejects normality; prefer a non-parametric test"
+        },
+        "residual_skewness": -4.175814,
+        "max_abs_residual": 10.47775,
+        "condition_number": 785222.806621,
+        "rank_deficient": false
+      },
+      "caveats": [
+        "标准误采用正态近似；样本量小时 t 尾部略保守。",
+        "R² 高不等于因果；预测变量均为观测数据。",
+        "残差正态性与方差齐性经过检验，而非默认成立。",
+        "交叉验证 R² 才是泛化估计；样本内 R² 不能当作预期表现。"
+      ]
+    },
+    "correlation": {
+      "columns": [
+        "temperature_c",
+        "pressure_bar",
+        "yield_pct"
+      ],
+      "top_pairs": [
+        {
+          "test": "pearson",
+          "n": 40,
+          "r": 0.782049,
+          "p_value": 0.0,
+          "r_squared": 0.611601,
+          "columns": [
+            "temperature_c",
+            "yield_pct"
+          ]
+        },
+        {
+          "test": "pearson",
+          "n": 40,
+          "r": -0.368883,
+          "p_value": 0.019164,
+          "r_squared": 0.136075,
+          "columns": [
+            "pressure_bar",
+            "yield_pct"
+          ]
+        },
+        {
+          "test": "pearson",
+          "n": 40,
+          "r": 0.151457,
+          "p_value": 0.350863,
+          "r_squared": 0.022939,
+          "columns": [
+            "temperature_c",
+            "pressure_bar"
+          ]
+        }
+      ],
+      "note": "Pearson r 及 t 近似 p 值；相关不等于因果。"
+    },
+    "task_text_excerpt": "# 最小调用示例（示意，不是正式案例）\n\n数据：`measurements.csv`（40 行，3 列，含 1 个缺失值、1 个带单位的数值）。\n\n任务：\n\n1. 处理缺失值与单位，写出规则并记录影响行数；\n2. 以 `yield_pct` 为因变量拟合线性模型；\n3. 报告 R²、RMSE、各系数及其 p 值；\n4. 给出一张支撑结论的图。\n",
+    "tables": [
+      {
+        "name": "measurements",
+        "rows": 40,
+        "cols": 3
+      }
+    ]
+  },
+  "figures": [
+    {
+      "id": "fig1_predicted_vs_observed",
+      "kind": "scatter",
+      "title": "Predicted vs observed",
+      "path": "figures/fig1_predicted_vs_observed.svg",
+      "format": "svg",
+      "caption": "observed yield_pct 对 predicted yield_pct 的散点图（n=40），并叠加最小二乘拟合直线（R²=0.8547）。",
+      "preview": null,
+      "plotted": {
+        "n": 40,
+        "slope": 0.9999999999999778,
+        "r_squared": 0.854667
+      }
+    },
+    {
+      "id": "fig3_target_distribution",
+      "kind": "histogram",
+      "title": "Distribution of yield_pct",
+      "path": "figures/fig3_target_distribution.svg",
+      "format": "svg",
+      "caption": "yield_pct 的分布（n=40，6 个分箱）；中位数 28.5，均值 29.3。",
+      "preview": null,
+      "plotted": {
+        "n": 40,
+        "bins": 6,
+        "median": 28.54
+      }
+    },
+    {
+      "id": "fig4_top_correlation",
+      "kind": "scatter",
+      "title": "yield_pct vs temperature_c",
+      "path": "figures/fig4_top_correlation.svg",
+      "format": "svg",
+      "caption": "yield_pct 对 temperature_c 的散点图（n=40）；该变量对未要求模型拟合。",
+      "preview": null,
+      "plotted": {
+        "n": 40,
+        "slope": null,
+        "r_squared": 0.611601
+      }
+    },
+    {
+      "id": "fig6_first_numeric",
+      "kind": "histogram",
+      "title": "Distribution of temperature_c",
+      "path": "figures/fig6_first_numeric.svg",
+      "format": "svg",
+      "caption": "temperature_c 的分布（n=40，6 个分箱）；中位数 59.3，均值 59.8。",
+      "preview": null,
+      "plotted": {
+        "n": 40,
+        "bins": 6,
+        "median": 59.3
+      }
+    }
+  ],
+  "uncertainty": {
+    "caveats": [
+      "标准误采用正态近似；样本量小时 t 尾部略保守。",
+      "R² 高不等于因果；预测变量均为观测数据。",
+      "残差正态性与方差齐性经过检验，而非默认成立。",
+      "交叉验证 R² 才是泛化估计；样本内 R² 不能当作预期表现。"
+    ],
+    "not_claimed": [
+      "没有推断任何输入之外的结果",
+      "没有为对照条件编造任何评分",
+      "数据字典为推断结果；若提供官方字典则以官方为准"
+    ]
+  },
+  "evidence": {
+    "directory": "evidence",
+    "run_log": "run.log",
+    "files": [
+      {
+        "path": "result.json",
+        "bytes": 1178,
+        "sha256": "c9bc2682b54eff524f0fefd31c41a85f2b555854399c1f7ece522f3cec42213b"
+      },
+      {
+        "path": "run.log",
+        "bytes": 610,
+        "sha256": "cc3058e45a7b561d7ebe8e061d626b8ca8bb6191eebb4b4e06ec50060d1a01b6"
+      },
+      {
+        "path": "evidence/cleaning_log.json",
+        "bytes": 557,
+        "sha256": "65bde81e24947bf3d599de3a6e9bffc5824f7db23e7ecc240c5a9fc4ba2f3547"
+      },
+      {
+        "path": "evidence/data_quality.json",
+        "bytes": 117,
+        "sha256": "0b533094621d2baf6b48110a77ff18cb748f6bab07f797db6634ae0eafc1df54"
+      },
+      {
+        "path": "evidence/manifest.json",
+        "bytes": 1097,
+        "sha256": "cf43fbd761fef4da9b637a013e3139c5cfc39a6effd35522e62302b4bffe750a"
+      },
+      {
+        "path": "evidence/run.log",
+        "bytes": 668,
+        "sha256": "db1dfead002f599073c92b71208381ac94ed36dc709d1ea168e29ec3ec62d14b"
+      }
+    ]
+  },
+  "reproducibility": {
+    "command": "python scripts/run_analysis.py --case /input/case.json --out /app/output",
+    "seed": 20261122,
+    "environment": {
+      "python": "3.12.14",
+      "platform": "macOS-27.0.1-arm64-arm-64bit",
+      "numpy": "2.3.5",
+      "pandas": "3.0.1",
+      "engine_version": "1.0.0",
+      "figure_renderer": {
+        "matplotlib_available": false,
+        "renderer": "built-in SVG",
+        "note": "SVG 为矢量图，可用任意浏览器打开；评测环境自带 matplotlib，会额外输出 PNG 与 PDF 预览。"
+      },
+      "third_party_stats": "none (scipy/sklearn not required)"
+    },
+    "deterministic": true,
+    "note": "Re-running the same command on the same input reproduces every number in this file."
+  },
+  "artifacts": [
+    {
+      "name": "cleaned_data",
+      "path": "tables/cleaned_data.csv",
+      "format": "csv",
+      "rows": 40,
+      "cols": 3,
+      "note": "primary table after the documented cleaning rules"
+    },
+    {
+      "name": "coefficients",
+      "path": "tables/coefficients.csv",
+      "format": "csv",
+      "rows": 3,
+      "note": "table exported from the analysis result"
+    },
+    {
+      "name": "standardized_coefficients",
+      "path": "tables/standardized_coefficients.csv",
+      "format": "csv",
+      "rows": 2,
+      "note": "table exported from the analysis result"
+    },
+    {
+      "name": "correlation_top_pairs",
+      "path": "tables/correlation_top_pairs.csv",
+      "format": "csv",
+      "rows": 3,
+      "note": "table exported from the analysis result"
+    }
+  ],
+  "example_notice": "示意输出：由 run_analysis.py 在本示例输入上真实生成，用于说明接口与产物形态，不是正式案例结果。"
+}

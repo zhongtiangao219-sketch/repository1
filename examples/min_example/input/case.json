@@ -1,0 +1,12 @@
+{
+  "case_id": "min-example-regression",
+  "task_type": "regression",
+  "target": "yield_pct",
+  "output_contract": {
+    "r2": "拟合优度",
+    "rmse": "均方根误差",
+    "coefficients": "各输入的影响估计",
+    "cleaning_log": "缺失值/单位/重复的处理记录",
+    "figures": "支撑结论的图"
+  }
+}

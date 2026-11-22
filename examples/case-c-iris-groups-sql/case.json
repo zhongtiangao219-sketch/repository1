@@ -1,0 +1,10 @@
+{
+  "case_id": "demo-iris-groups-sql",
+  "output_contract": {
+    "primary_test": "statistical test comparing the numeric measurement across species",
+    "group_centres": "mean, median and spread per species",
+    "sql_results": "result sets of the supplied SQL queries",
+    "uncertainty": "assumptions and limits of the comparison",
+    "figures": "at least one figure that supports the reported result"
+  }
+}

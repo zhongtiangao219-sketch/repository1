@@ -1,0 +1,12 @@
+{
+  "case_id": "demo-concrete-regression",
+  "task_type": "regression",
+  "target": "compressive_strength_mpa",
+  "output_contract": {
+    "r2": "coefficient of determination of the fitted model",
+    "rmse": "root mean squared error of the fit",
+    "coefficients": "estimated effect of each mix-design input on compressive strength",
+    "cleaning_log": "how missing values, duplicates and unit columns were treated",
+    "figures": "at least one figure that supports the reported result"
+  }
+}

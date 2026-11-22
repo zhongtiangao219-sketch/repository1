@@ -1,0 +1,13 @@
+{
+  "case_id": "demo-wine-classification",
+  "task_type": "classification",
+  "target": "class",
+  "output_contract": {
+    "cv_accuracy": "cross-validated accuracy of the cultivar classifier",
+    "cv_macro_f1": "cross-validated macro F1 across the three cultivars",
+    "per_class": "precision, recall and support for each cultivar",
+    "confusion_matrix": "counts of true vs predicted cultivar",
+    "uncertainty": "what the metrics do and do not establish",
+    "figures": "at least one figure that supports the reported result"
+  }
+}
