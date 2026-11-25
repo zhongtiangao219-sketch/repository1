@@ -46,8 +46,14 @@ python3 scripts/run_analysis.py --case /input/case.json --out /app/output
 
 ```sh
 python3 scripts/run_analysis.py --case examples/case-a-concrete-regression/case.json --out /tmp/out-a
-python3 -m unittest discover -s tests      # 22 个测试，含 1 个端到端、1 个确定性、1 个空输入降级
+python3 examples/case-c-iris-groups-sql/build_db.py          # 案例 C 的 SQLite 由文本 CSV 生成
+python3 -m unittest discover -s tests                        # 25 个测试：参考值、清洗、契约、端到端、确定性、空输入、提交格式自检
+python3 scripts/preflight_text.py                            # 提交前自检：全部 UTF-8 文本、文件数与体积上限
 ```
+
+> 提交物只允许 UTF-8 文本（平台预检硬性要求），因此仓库里不放 `iris.db`：它由
+> `examples/case-c-iris-groups-sql/build_db.py` 在运行时从 `iris.csv` 生成。`scripts/preflight_text.py`
+> 会在本地复现平台这条预检，二进制文件、超限文件、符号链接都会直接报错。
 
 ## 4. 评分维度对照（为什么值得这个分）
 
@@ -57,7 +63,7 @@ python3 -m unittest discover -s tests      # 22 个测试，含 1 个端到端�
 | **使用增益（25）** | 合格路径 = 1 次命令（+2~3 次核对），而不是十几步手工分析；模型内自带"均值/多数类基线"对照 | 运行日志、`result.json.headline_numbers` 与 `baseline` 字段；`SKILL.md` 的预算表 |
 | **创新增益（15）** | 变换搜索由交叉验证裁决（拒绝「凭直觉加变换」）；零依赖统计核心（t/F/χ²/JB/回归推断/logistic/AUC 全部自实现，不依赖 scipy/sklearn）；契约字段自动映射；`partial` 语义化降级 | `scripts/caselib/dist.py`、`output.map_contract`、`tests/` |
 | **可靠体验（10）** | 空输入 → `failed` 且说明原因；读不了的 JSON/坏列 → 记录而非崩溃；图形无 matplotlib 时降级为 SVG；确定性（同输入两次结果 JSON 完全一致） | `test_pipeline_is_deterministic`、`test_missing_data_still_writes_a_result`、`references/troubleshooting.md` |
-| **生态贡献（10）** | `SKILL.md` + 3 篇按需加载的 references + 3 个可跑示例 + 22 个测试 + `requirements.txt` 最小依赖 | 本仓库目录结构 |
+| **生态贡献（10）** | `SKILL.md` + 3 篇按需加载的 references + 3 个可跑示例 + 25 个测试 + `requirements.txt` 最小依赖 | 本仓库目录结构 |
 
 **没有主张的东西**（写在 `result.json.uncertainty.not_claimed`）：不推断输入之外的数据、不编造对照/白板分数、
 数据字典是推断值（若有官方字段字典以官方为准）。
@@ -76,6 +82,7 @@ scripts/
   caselib/stats.py      任务判定、OLS+推断、logistic CV、分组比较、相关性、描述统计
   caselib/viz.py        图形（matplotlib 可用则 png+pdf，否则内置 SVG）
   caselib/output.py     契约映射、report.md/html、result.json、证据清单
+  preflight_text.py     提交前自检：UTF-8 文本 / 50 文件 / 500KB / 2MB / 无符号链接
 references/
   contracts.md          输入/输出契约与字段匹配规则
   methods.md            任务判定、清洗口径、每个统计量的前提与口径

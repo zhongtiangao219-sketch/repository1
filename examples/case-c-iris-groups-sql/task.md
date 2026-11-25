@@ -1,6 +1,12 @@
 # 案例 C：鸢尾花测量值的组间比较（含 SQL）
 
-数据以 SQLite 数据库形式提供（`iris.db`，表 `iris_measurements` 与 `species_counts`）。
+数据以**文本 CSV** 提供（`iris.csv`，150 行）；SQLite 数据库不随包分发，先由脚本生成：
+
+```sh
+python3 examples/case-c-iris-groups-sql/build_db.py
+```
+
+生成 `iris.db`（表 `iris_measurements` 与 `species_counts`）后：
 
 1. 读取表结构与字段语义，确认 `species` 为分组列、`petal_length_cm` 为待比较的测量值。
 2. 执行随附的 `query.sql`，报告结果集。
