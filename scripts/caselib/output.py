@@ -85,19 +85,41 @@ def _candidate_paths(results: dict) -> dict[str, Any]:
 SYNONYMS = {
     "accuracy": ["cvaccuracy", "accuracy", "cvaccuracymean", "insampleaccuracy"],
     "r2": ["r2", "rsquared", "adjr2", "adjustedr2"],
+    "rsquared": ["r2", "rsquared"],
     "rmse": ["rmse", "rootmeansquarederror"],
     "mae": ["mae", "meanabsoluteerror"],
     "pvalue": ["pvalue", "p"],
-    "coefficients": ["coefficients", "cotable", "terms"],
-    "figures": ["figures", "charts", "plots"],
-    "stats": ["descriptivedescriptivecolumns", "descriptive"],
-    "cleaning": ["cleaninglog", "cleaning"],
-    "quality": ["dataquality", "quality"],
-    "uncertainty": ["uncertainty", "limitations", "caveats"],
+    "coefficients": ["coefficients", "cotable", "terms", "estimates"],
+    "figures": ["figures", "charts", "plots", "visualization", "visuals"],
+    "stats": ["descriptivedescriptivecolumns", "descriptive", "summarystatistics"],
+    "cleaning": ["cleaninglog", "cleaning", "cleaningrules"],
+    "quality": ["dataquality", "quality", "dataqualityreport"],
+    "uncertainty": ["uncertainty", "limitations", "caveats", "risks"],
     "sqlresults": ["sqlqueries", "sql"],
     "sqlqueries": ["sqlqueries", "sql"],
     "cleaninglog": ["cleaning"],
     "cleaninglogentries": ["cleaningentries"],
+    "mean": ["mean", "average"],
+    "median": ["median"],
+    "standarddeviation": ["sd", "stdev", "standarddeviation"],
+    "count": ["n", "count", "rows"],
+    "missing": ["missing", "missingcount"],
+    "duplicates": ["duplicaterows", "duplicates"],
+    "outliers": ["outliers"],
+    "ci": ["ci95", "confidenceinterval"],
+    "effect": ["cohend", "etasquared", "cramersv"],
+    "chi2": ["chi2independencestatistic", "chi2", "statistic"],
+    "kruskal": ["kruskalwallish"],
+    "association": ["associationpairs", "association"],
+    "correlation": ["correlationtoppairs", "topcorrelation"],
+    "paired": ["pairedtest"],
+    "report": ["report", "reportmarkdown"],
+    "conclusion": ["headlinenumbers", "headline"],
+    "method": ["methodrationale", "rationale"],
+    "cleaneddata": ["cleaneddata"],
+    "transformations": ["transformations"],
+    "vif": ["vif"],
+    "diagnostics": ["diagnostics"],
 }
 
 
@@ -128,6 +150,37 @@ def map_contract(contract: dict, results: dict) -> tuple[dict, list[dict]]:
             }
         }
     return delivered, gaps
+
+
+ARTIFACT_NAME_RE = re.compile(r"[A-Za-z0-9_\-]+\.(csv|png|svg|pdf|json|md|html)", re.I)
+
+
+def requested_artifacts(contract: dict) -> list[str]:
+    """File names a case asks for by name, e.g. {"figure": "figure.png"}."""
+    names: list[str] = []
+    for value in list(contract.keys()) + list(contract.values()):
+        text = value if isinstance(value, str) else ""
+        for match in ARTIFACT_NAME_RE.findall(text):
+            pass
+        for match in ARTIFACT_NAME_RE.finditer(text):
+            names.append(match.group(0))
+    seen, out = set(), []
+    for name in names:
+        if name.lower() not in seen:
+            seen.add(name.lower())
+            out.append(name)
+    return out
+
+
+def deliverable_index(output_dir: str) -> list[dict]:
+    """Every produced file with size and hash, so completeness can be checked mechanically."""
+    items: list[dict] = []
+    for dirpath, _dirs, files in os.walk(output_dir):
+        for name in sorted(files):
+            path = os.path.join(dirpath, name)
+            rel = os.path.relpath(path, output_dir).replace(os.sep, "/")
+            items.append({"path": rel, "bytes": os.path.getsize(path), "sha256": sha256_file(path)})
+    return items
 
 
 def _resolve(name: str, flat: dict[str, Any]) -> tuple[Any, str] | tuple[None, None]:
@@ -207,6 +260,7 @@ def build_result(*, case_id: str, status: str, contract: dict, results: dict,
         },
         "analysis": _strip_arrays(results),
         "figures": figure_records,
+        "deliverables": deliverable_index(output_dir),
         "uncertainty": _uncertainty(results, problems, unresolved),
         "evidence": {
             "directory": "evidence",

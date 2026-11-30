@@ -469,6 +469,43 @@ def compare_groups(df: pd.DataFrame, target: str, group: str) -> dict:
 # --------------------------------------------------------------------------- #
 # correlation
 # --------------------------------------------------------------------------- #
+def association_block(df: pd.DataFrame, exclude: list[str] | None = None, limit: int = 4) -> dict:
+    """Chi-square association for categorical pairs — the test a 'relationship' question needs."""
+    exclude = exclude or []
+    cats = [c for c in df.columns
+            if c not in exclude and not pd.api.types.is_numeric_dtype(df[c])
+            and 2 <= df[c].nunique(dropna=True) <= 12]
+    if len(cats) < 2:
+        return {"skipped": "fewer than two usable categorical columns"}
+    pairs = []
+    for i in range(min(len(cats), limit)):
+        for j in range(i + 1, min(len(cats), limit)):
+            table = pd.crosstab(df[cats[i]].astype(str), df[cats[j]].astype(str)).to_numpy()
+            if table.shape[0] >= 2 and table.shape[1] >= 2:
+                res = D.chi2_independence(table)
+                if "statistic" in res:
+                    res["columns"] = [cats[i], cats[j]]
+                    pairs.append(res)
+    return {"columns": cats[:limit], "pairs": pairs,
+            "note": "chi-square independence with Cramér's V; expected counts below 5 make it unreliable"}
+
+
+def paired_block(df: pd.DataFrame, task_text: str, contract: dict) -> dict | None:
+    """Run a paired comparison only when the request says the measurements are paired."""
+    text = (task_text or "") + " " + " ".join(str(v) for v in contract.values() if isinstance(v, str))
+    markers = ("配对", "前后", "同一批", "paired", "before-after", "pre-post", "before and after")
+    if not any(m.lower() in text.lower() for m in markers):
+        return None
+    numeric = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]) and df[c].nunique(dropna=True) > 2]
+    if len(numeric) < 2:
+        return None
+    a, b = numeric[0], numeric[1]
+    res = D.paired_t(pd.to_numeric(df[a], errors="coerce"), pd.to_numeric(df[b], errors="coerce"))
+    res["columns"] = [a, b]
+    res["note"] = res.get("note") or "pairing was requested by the task text; verify the rows really are the same units"
+    return res
+
+
 def correlation_block(df: pd.DataFrame, limit: int = 8, exclude: list[str] | None = None) -> dict:
     exclude = exclude or []
     numeric = [c for c in df.columns
@@ -540,6 +577,10 @@ def run_analysis(df: pd.DataFrame, spec: TaskSpec) -> dict:
         # invites an ordinal reading that the data does not support.
         exclude = [spec.target] if (spec.task == "classification" and spec.target) else []
         result["correlation"] = correlation_block(df, exclude=exclude)
+        result["association"] = association_block(df, exclude=exclude)
+    paired = paired_block(df, "", {})
+    if paired:
+        result["paired_test"] = paired
     return result
 
 
@@ -589,6 +630,10 @@ def _run_regression(df: pd.DataFrame, spec: TaskSpec) -> dict:
             "std_error": round(float(fit["se"][i]), 6) if np.isfinite(fit["se"][i]) else None,
             "t": round(float(fit["t"][i]), 6) if np.isfinite(fit["t"][i]) else None,
             "p_value": None if fit["p"][i] is None else round(float(fit["p"][i]), 6),
+            "ci95": [
+                round(float(fit["beta"][i] - 1.959964 * fit["se"][i]), 6),
+                round(float(fit["beta"][i] + 1.959964 * fit["se"][i]), 6),
+            ] if np.isfinite(fit["se"][i]) else None,
         })
     residuals = fit["resid"]
     standardized = _standardized_betas(X, y, names, fit["beta"])

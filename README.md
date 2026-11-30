@@ -61,7 +61,7 @@ python3 scripts/preflight_text.py                            # 提交前自检�
 |---|---|---|
 | **实际效果（40）** | 任务判定 + 正确的统计口径；分类/回归都给交叉验证；混淆矩阵与主指标同源 | `stats.json`、`tests/test_dist.py` 的参考值测试、`report.md` 第 4 节 |
 | **使用增益（25）** | 合格路径 = 1 次命令（+2~3 次核对），而不是十几步手工分析；模型内自带"均值/多数类基线"对照 | 运行日志、`result.json.headline_numbers` 与 `baseline` 字段；`SKILL.md` 的预算表 |
-| **创新增益（15）** | 变换搜索由交叉验证裁决（拒绝「凭直觉加变换」）；零依赖统计核心（t/F/χ²/JB/回归推断/logistic/AUC 全部自实现，不依赖 scipy/sklearn）；契约字段自动映射；`partial` 语义化降级 | `scripts/caselib/dist.py`、`output.map_contract`、`tests/` |
+| **创新增益（15）** | 变换搜索由交叉验证裁决（拒绝「凭直觉加变换」）；系数 95% 置信区间；类别关联卡方 + Cramér's V；多组 Kruskal-Wallis 交叉验证；契约点名的文件按名产出；零依赖统计核心（t/F/χ²/JB/回归推断/logistic/AUC 全部自实现，不依赖 scipy/sklearn）；契约字段自动映射；`partial` 语义化降级 | `scripts/caselib/dist.py`、`output.map_contract`、`tests/` |
 | **可靠体验（10）** | 空输入 → `failed` 且说明原因；读不了的 JSON/坏列 → 记录而非崩溃；图形无 matplotlib 时降级为 SVG；确定性（同输入两次结果 JSON 完全一致） | `test_pipeline_is_deterministic`、`test_missing_data_still_writes_a_result`、`references/troubleshooting.md` |
 | **生态贡献（10）** | `SKILL.md` + 3 篇按需加载的 references + 3 个可跑示例 + 25 个测试 + `requirements.txt` 最小依赖 | 本仓库目录结构 |
 

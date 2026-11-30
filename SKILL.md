@@ -24,7 +24,15 @@ python3 scripts/run_analysis.py --case /input/case.json --out /app/output
 这一条命令会完成：读数据 → 质量画像 → 清洗并留痕 → 判定任务类型 → 统计/建模 → 出图 → 报告 → `result.json` → 自检。
 **不要手工改输出文件**：所有数字都从 `stats.json` 派生，手改会破坏数字自洽，而"数字自洽"本身就是评分项。
 
-运行结束后必看三样：
+运行结束后按这个清单核一遍（缺一项就是没做完）：
+
+- [ ] `status` 是 `success`，或 `partial` 且每个未答字段都有原因
+- [ ] `selfcheck` 没有 `MISS`，且 `contract fields unmatched` 为空
+- [ ] `deliverables` 非空，`report.md` / `result.json` / `figures/` / `tables/` 都在
+- [ ] `uncertainty.caveats` 已读，能在回答里复述限制
+- [ ] 契约里点名的文件名（如 `figure.png`、`cleaned.csv`）确有对应产物
+
+必看三样：
 
 1. 命令输出的 `selfcheck:` 行——`MISS` 表示缺文件，`contract fields unmatched` 列出未匹配的契约字段；
 2. `/app/output/result.json` 的 `status`、`artifacts` 与 `uncertainty`；
@@ -69,6 +77,11 @@ uncertainty{caveats,not_claimed}, evidence{files}, reproducibility{...}
 | `status=partial`，某些字段 `not_provided` | 读 `outputs` 里的 `reason` 与 `available_top_level_keys`，判断是"确实没算"还是"名字对不上"；必要时读 `references/contracts.md` |
 | 契约字段很多但脚本只覆盖一部分 | 交付已覆盖部分 + 在 `uncertainty` 里列未覆盖字段；**禁止**编造数值 |
 | 脚本本身报错 | 先 `--no-figures` 重跑排除图形依赖；仍报错则把 traceback 写进报告限制，交付 `status=partial` 的诚实结果 |
+
+## 提升"完整 + 严谨"的两个开关
+
+- 契约里写明的字段与文件名都会被尽量满足；未匹配的会写进 `outputs` 的 `not_provided`，不要手工补。
+- 报告与 `result.json` 同源；若某维度没有数据支撑（例如只有一列数值），脚本会写 `skipped` 而不是编一个数。
 
 ## 不允许做的事
 

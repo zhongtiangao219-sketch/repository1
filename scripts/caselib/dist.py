@@ -391,3 +391,55 @@ def auc_score(y_true: np.ndarray, scores: np.ndarray) -> float | None:
         return None
     ranks = _rankdata(s)
     return float((ranks[y == 1].sum() - pos * (pos + 1) / 2.0) / (pos * neg))
+
+
+def kruskal_wallis(groups: list[tuple[str, np.ndarray]]) -> dict:
+    """Rank-based multi-group test: the assumption-light sibling of ANOVA."""
+    cleaned = [(name, safe(values)) for name, values in groups]
+    cleaned = [(name, arr) for name, arr in cleaned if arr.size >= 2]
+    if len(cleaned) < 3:
+        return {"test": "kruskal-wallis", "error": "needs at least three groups"}
+    combined = np.concatenate([arr for _, arr in cleaned])
+    ranks = _rankdata(combined)
+    n = combined.size
+    offset = 0
+    h = 0.0
+    for _, arr in cleaned:
+        r = ranks[offset:offset + arr.size].mean()
+        h += arr.size * (r - (n + 1) / 2.0) ** 2
+        offset += arr.size
+    h *= 12.0 / (n * (n + 1))
+    df = len(cleaned) - 1
+    return {
+        "test": "kruskal-wallis",
+        "groups": [name for name, _ in cleaned],
+        "n": [int(arr.size) for _, arr in cleaned],
+        "H": round(float(h), 6),
+        "df": int(df),
+        "p_value": round(float(chi2_sf(h, df)), 6),
+        "note": "rank-based; ties are not corrected, so read it as a robust cross-check on the ANOVA",
+    }
+
+
+def paired_t(before, after) -> dict:
+    """Paired t-test for two measurements on the same units."""
+    a, b = safe(before), safe(after)
+    if a.size != b.size or a.size < 3:
+        return {"test": "paired-t", "error": "requires two equally sized vectors with at least 3 pairs"}
+    diff = a - b
+    n = diff.size
+    mean_d = float(diff.mean())
+    sd_d = float(diff.std(ddof=1))
+    if sd_d == 0:
+        return {"test": "paired-t", "n": int(n), "mean_difference": mean_d, "error": "zero variance of differences"}
+    t = mean_d / (sd_d / math.sqrt(n))
+    return {
+        "test": "paired-t",
+        "n": int(n),
+        "mean_difference": round(mean_d, 6),
+        "sd_difference": round(sd_d, 6),
+        "t": round(float(t), 6),
+        "df": int(n - 1),
+        "p_value": round(float(t_two_sided(t, n - 1)), 6),
+        "cohen_d": round(float(mean_d / sd_d), 6),
+    }

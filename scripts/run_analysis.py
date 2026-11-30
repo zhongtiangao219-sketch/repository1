@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
 import traceback
 from datetime import datetime
@@ -92,6 +93,10 @@ def main(argv: list[str] | None = None) -> int:
     results["task_text_excerpt"] = (case.task_text or "")[:600]
     results["tables"] = [{"name": t.name, "rows": t.n_rows, "cols": t.n_cols} for t in tables]
 
+    paired = stats.paired_block(frame, case.task_text, detection_contract)
+    if paired:
+        results["paired_test"] = paired
+
     sql_blocks = [p for p in case.data_paths if p.lower().endswith(".sql")]
     if sql_blocks:
         results["sql"] = _run_sql(sql_blocks, log)
@@ -103,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
 
     stats_path = core.write_json(os.path.join(out_dir, "stats.json"), output._strip_arrays(results))
     log(f"wrote {stats_path}")
-    artifacts = _write_tables(frame, results, out_dir)
+    artifacts = _write_tables(frame, results, out_dir, contract=case.contract, figures=figures)
     log(f"wrote {len(artifacts)} table artifact(s)")
 
     environment = output.environment_fingerprint()
@@ -137,7 +142,8 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _write_tables(frame, results: dict, out_dir: str) -> list[dict]:
+def _write_tables(frame, results: dict, out_dir: str, *, contract: dict | None = None,
+                  figures: list | None = None) -> list[dict]:
     """Write the cleaned dataset and the result tables as standalone artefacts.
 
     Reviewers and downstream tools rarely want to parse one large JSON, and the
@@ -170,7 +176,63 @@ def _write_tables(frame, results: dict, out_dir: str) -> list[dict]:
         artifacts.append({"name": name, "path": os.path.relpath(path, out_dir),
                           "format": "csv", "rows": len(value),
                           "note": "table exported from the analysis result"})
+
+    artifacts.extend(_copy_requested_artifacts(contract or {}, out_dir, artifacts, figures or []))
     return artifacts
+
+
+def _copy_requested_artifacts(contract: dict, out_dir: str, artifacts: list[dict],
+                              figures: list) -> list[dict]:
+    """Honour explicit file names a case asks for ("save the figure as figure.png").
+
+    The copy keeps the produced file next to the requested name instead of
+    renaming the original, so the evidence trail in ``tables/`` and ``figures/``
+    stays intact no matter what the contract calls things.
+    """
+    requested = output.requested_artifacts(contract)
+    if not requested:
+        return []
+    produced: list[tuple[str, str]] = []
+    for item in artifacts:
+        produced.append((item["path"].rsplit("/", 1)[-1].lower(), item["path"]))
+    for figure in figures:
+        produced.append((figure.path.rsplit("/", 1)[-1].lower(), os.path.relpath(figure.path, out_dir)))
+    produced.append(("report.md", "report.md"))
+
+    extra: list[dict] = []
+    for name in requested:
+        lowered = name.lower()
+        keyword_map = {
+            "clean": "cleaned_data.csv", "coef": "coefficients.csv", "estimate": "coefficients.csv",
+            "group": "group_centres.csv", "class": "per_class.csv", "f1": "per_class.csv",
+            "report": "report.md",
+        }
+        source = None
+        for keyword, target in keyword_map.items():
+            if keyword in lowered:
+                source = next((rel for base, rel in produced if base == target), None)
+                break
+        if source is None and any(word in lowered for word in ("fig", "plot", "chart")):
+            source = next((rel for base, rel in produced if base.endswith((".png", ".svg", ".pdf"))), None)
+        if source is None:
+            source = next((rel for base, rel in produced if base == lowered), None)
+        if source is None:
+            continue
+        source_ext = os.path.splitext(source)[1].lower()
+        if os.path.splitext(lowered)[1] != source_ext:
+            # A PNG request cannot be satisfied by an SVG file without a renderer;
+            # leave the produced file as-is rather than mislabel it.
+            continue
+        dest = os.path.join(out_dir, lowered)
+        if os.path.exists(dest):
+            continue
+        try:
+            shutil.copyfile(os.path.join(out_dir, source), dest)
+            extra.append({"name": lowered, "path": lowered, "format": os.path.splitext(lowered)[1].lstrip("."),
+                          "note": f"copied from {source} to the file name the contract asked for"})
+        except OSError:
+            continue
+    return extra
 
 
 def _pick_primary(tables: list[core.Table]) -> core.Table:
@@ -234,6 +296,15 @@ def _render_figures(frame, spec, results, *, figures_dir: str, limit: int) -> li
                           ylabel=spec.target, xlabel=spec.group, out_dir=figures_dir)
         if fig:
             figures.append(fig)
+
+    if spec.task == "regression" and (model.get("_arrays") or {}).get("resid") is not None:
+        resid = model["_arrays"]["resid"]
+        if len(resid) >= 8:
+            fig = viz.histogram(resid.tolist(), figure_id="fig2_residuals",
+                                title="Residuals of the fitted model", xlabel="residual",
+                                out_dir=figures_dir)
+            if fig:
+                figures.append(fig)
 
     if spec.target in frame.columns and len(figures) < limit:
         values = frame[spec.target].astype(float).dropna().tolist()
